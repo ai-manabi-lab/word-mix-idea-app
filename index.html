@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>単語ミックス画像生成アプリ</title>
+  <style>
+    :root {
+      --bg1: #f7f9ff;
+      --bg2: #eef8ff;
+      --card: rgba(255,255,255,0.92);
+      --text: #1f2937;
+      --sub: #667085;
+      --line: #e5e7eb;
+      --accent: #2563eb;
+      --accent2: #7c3aed;
+      --shadow: 0 18px 60px rgba(0,0,0,0.12);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,.95), transparent 28%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1080px, 94vw);
+      margin: 28px auto 48px;
+    }
+
+    .hero,
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 5vw, 46px);
+    }
+
+    .lead {
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--sub);
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .mainGrid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 920px) {
+      .mainGrid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .sectionTitle {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .optionGroup {
+      display: grid;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #344054;
+    }
+
+    select, button {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    select {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 24px rgba(37,99,235,0.26);
+      transition: 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: .6;
+      transform: none;
+      cursor: wait;
+    }
+
+    .ghost {
+      color: var(--text);
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .resultWords {
+      margin: 14px 0 0;
+      padding: 18px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .subInfo {
+      margin-top: 10px;
+      color: var(--sub);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .imageWrap {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 24px;
+      padding: 14px;
+      min-height: 540px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .imageWrap img {
+      width: 100%;
+      border-radius: 18px;
+      display: none;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: #64748b;
+      line-height: 1.8;
+      padding: 28px;
+    }
+
+    .promptBox {
+      margin-top: 16px;
+      background: #111827;
+      color: #f3f4f6;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      display: none;
+      max-height: 250px;
+      overflow: auto;
+    }
+
+    .history {
+      margin-top: 22px;
+    }
+
+    .historyGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .historyItem {
+      background: white;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    }
+
+    .historyItem img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      background: #f3f4f6;
+      margin-bottom: 8px;
+    }
+
+    .historyTitle {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .note {
+      margin-top: 16px;
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .loader {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #dbeafe;
+      border-top: 4px solid #2563eb;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>🎨 単語ミックス画像生成</h1>
+      <p class="lead">
+        ランダムに選ばれた2つの単語を、1つの新しい画像として自然に融合します。<br>
+        例：自転車 × パンダ → パンダ柄の自転車 / 海 × ケーキ → 海っぽいケーキ
+      </p>
+    </section>
+
+    <div class="mainGrid">
+      <section class="panel">
+        <h2 class="sectionTitle">設定</h2>
+
+        <div class="controls">
+          <div class="optionGroup">
+            <div class="label">画風</div>
+            <select id="styleSelect">
+              <option value="beautiful realistic product photo">リアルで高品質</option>
+              <option value="cute illustration">かわいいイラスト</option>
+              <option value="fantasy concept art">ファンタジー風</option>
+              <option value="futuristic 3D render">近未来3D風</option>
+            </select>
+          </div>
+
+          <button id="generateBtn">ランダム生成する</button>
+          <button id="rerollBtn" class="ghost">別の組み合わせにする</button>
+        </div>
+
+        <div id="wordsBox" class="resultWords">？ × ？</div>
+        <div id="subInfo" class="subInfo">
+          まだ生成されていません。
+        </div>
+
+        <div class="note">
+          ※ このアプリは「2つのものを並べる」のではなく、<br>
+          <strong>片方を主役にして、もう片方の要素を見た目に取り込む</strong>ようにプロンプトを作っています。
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="sectionTitle">生成結果</h2>
+
+        <div class="imageWrap">
+          <div id="placeholder" class="placeholder">
+            ここに画像が表示されます。<br>
+            「ランダム生成する」を押してください。
+          </div>
+          <img id="resultImage" alt="生成画像" />
+        </div>
+
+        <pre id="promptBox" class="promptBox"></pre>
+
+        <div class="history">
+          <h2 class="sectionTitle" style="font-size:18px;">履歴</h2>
+          <div id="historyGrid" class="historyGrid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const WORDS = [
+      { jp: "自転車", en: "bicycle", type: "vehicle" },
+      { jp: "パンダ", en: "panda", type: "animal" },
+      { jp: "海", en: "ocean", type: "nature" },
+      { jp: "ケーキ", en: "cake", type: "food" },
+      { jp: "森", en: "forest", type: "nature" },
+      { jp: "ロボット", en: "robot", type: "object" },
+      { jp: "宇宙", en: "space", type: "nature" },
+      { jp: "ラーメン", en: "ramen", type: "food" },
+      { jp: "花火", en: "fireworks", type: "effect" },
+      { jp: "城", en: "castle", type: "building" },
+      { jp: "ドラゴン", en: "dragon", type: "animal" },
+      { jp: "カフェ", en: "cafe", type: "building" },
+      { jp: "雪", en: "snow", type: "nature" },
+      { jp: "アイス", en: "ice cream", type: "food" },
+      { jp: "猫", en: "cat", type: "animal" },
+      { jp: "月", en: "moon", type: "nature" },
+      { jp: "電車", en: "train", type: "vehicle" },
+      { jp: "宝石", en: "jewel", type: "object" },
+      { jp: "神社", en: "shrine", type: "building" },
+      { jp: "プリン", en: "pudding", type: "food" },
+      { jp: "雲", en: "cloud", type: "nature" },
+      { jp: "忍者", en: "ninja", type: "human" },
+      { jp: "ピアノ", en: "piano", type: "object" },
+      { jp: "温泉", en: "hot spring", type: "nature" }
+    ];
+
+    const BASE_SCORE = {
+      vehicle: 10,
+      food: 10,
+      object: 9,
+      building: 8,
+      human: 7,
+      animal: 6,
+      nature: 4,
+      effect: 3
+    };
+
+    const generateBtn = document.getElementById("generateBtn");
+    const rerollBtn = document.getElementById("rerollBtn");
+    const styleSelect = document.getElementById("styleSelect");
+    const wordsBox = document.getElementById("wordsBox");
+    const subInfo = document.getElementById("subInfo");
+    const resultImage = document.getElementById("resultImage");
+    const placeholder = document.getElementById("placeholder");
+    const promptBox = document.getElementById("promptBox");
+    const historyGrid = document.getElementById("historyGrid");
+
+    let historyItems = [];
+
+    function pickTwoWords() {
+      const shuffled = [...WORDS].sort(() => Math.random() - 0.5);
+      return [shuffled[0], shuffled[1]];
+    }
+
+    function chooseRoles(word1, word2) {
+      const score1 = BASE_SCORE[word1.type] || 5;
+      const score2 = BASE_SCORE[word2.type] || 5;
+
+      if (score1 > score2) {
+        return { base: word1, motif: word2 };
+      }
+      if (score2 > score1) {
+        return { base: word2, motif: word1 };
+      }
+
+      // 同点なら2番目を主役にすると「海 × ケーキ → ケーキ主役」になりやすい
+      return { base: word2, motif: word1 };
+    }
+
+    function createFusionPrompt(base, motif, style) {
+      const fusionType =
+        (base.type === "animal" && motif.type === "animal")
+          ? "hybrid creature"
+          : "single redesigned object or subject";
+
+      return `
+Create one high-quality image of a ${fusionType}.
+
+Main subject:
+A ${base.en}
+
+Fusion concept:
+The ${base.en} should be clearly redesigned with the visual identity of ${motif.en}.
+
+Important:
+Do NOT show two separate objects side by side.
+Do NOT create a collage.
+Create one single cohesive design.
+
+If the base is an object, food, vehicle, building, or product:
+keep the main shape and identity of the ${base.en},
+but redesign its colors, patterns, materials, decorations, textures, atmosphere, and details to strongly reflect ${motif.en}.
+
+If the motif is an animal:
+use animal-inspired markings, fur-like patterning, face motifs, ear-like design details, color scheme, and cute recognizable visual cues.
+
+If the motif is nature or place:
+use environmental motifs, colors, texture language, lighting mood, and iconic visual elements.
+
+Example target:
+like a panda-themed bicycle, an ocean-themed cake, a forest-themed robot, or a space-themed ramen bowl.
+
+Style:
+${style}, polished, visually appealing, highly detailed, creative, clean composition, centered subject, high quality.
+
+Background:
+simple and aesthetically fitting, but the fused subject must be the clear main focus.
+
+No text, no watermark, no split screen.
+      `.trim();
+    }
+
+    function createDescription(base, motif) {
+      return `主役は「${base.jp}」、取り込む要素は「${motif.jp}」です。つまり、「${motif.jp}っぽい${base.jp}」を作るようにしています。`;
+    }
+
+    function createImageUrl(prompt) {
+      const encoded = encodeURIComponent(prompt);
+      return `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&nologo=true&seed=${Date.now()}`;
+    }
+
+    function renderHistory() {
+      historyGrid.innerHTML = historyItems.map(item => `
+        <div class="historyItem">
+          <img src="${item.src}" alt="${escapeHtml(item.title)}">
+          <div class="historyTitle">${escapeHtml(item.title)}</div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setLoading() {
+      placeholder.innerHTML = `
+        <div>
+          <div class="loader"></div>
+          画像を生成中です……<br>
+          少し待ってください。
+        </div>
+      `;
+      placeholder.style.display = "block";
+      resultImage.style.display = "none";
+    }
+
+    function generateOne() {
+      const [word1, word2] = pickTwoWords();
+      const { base, motif } = chooseRoles(word1, word2);
+      const style = styleSelect.value;
+      const prompt = createFusionPrompt(base, motif, style);
+      const imageUrl = createImageUrl(prompt);
+      const title = `${word1.jp} × ${word2.jp}`;
+
+      wordsBox.textContent = title;
+      subInfo.innerHTML = `
+        ${createDescription(base, motif)}<br>
+        <strong>生成イメージ：</strong>「${motif.jp}っぽい${base.jp}」
+      `;
+
+      promptBox.style.display = "block";
+      promptBox.textContent = prompt;
+
+      setLoading();
+
+      resultImage.onload = () => {
+        placeholder.style.display = "none";
+        resultImage.style.display = "block";
+
+        historyItems.unshift({
+          title: `${title} → ${motif.jp}っぽい${base.jp}`,
+          src: imageUrl
+        });
+        historyItems = historyItems.slice(0, 8);
+        renderHistory();
+      };
+
+      resultImage.onerror = () => {
+        placeholder.innerHTML = `
+          画像生成に失敗しました。<br>
+          外部サービスの混雑や仕様変更の可能性があります。<br><br>
+          ただし、プロンプト生成の方向性は修正済みです。
+        `;
+        resultImage.style.display = "none";
+      };
+
+      resultImage.src = imageUrl;
+    }
+
+    generateBtn.addEventListener("click", generateOne);
+    rerollBtn.addEventListener("click", generateOne);
+  </script>
+</body>
+</html>
